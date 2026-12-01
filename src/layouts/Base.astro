@@ -1,7 +1,20 @@
 ---
 import '../styles/global.css';
-const { title = '석환의 기록', sig = 'red', metaLeft = '안석환 — 만든 것을 기록한다', metaRight = 'Gyeongnam · 2026' } = Astro.props;
+const {
+  title = '석환의 기록',
+  description = '안석환의 리서치·제작 기록 블로그 — AI 인프라, 엣지 컴퓨팅, 코인 트레저리, 호르무즈 해협 시나리오 등 데이터 기반 장문 리포트와 에세이.',
+  ogType = 'website',
+  jsonLd = null,
+  sig = 'red',
+  metaLeft = '안석환 — 만든 것을 기록한다',
+  metaRight = 'Gyeongnam · 2026',
+} = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://wndi1130-dot.github.io';
+const rawPath = Astro.url.pathname;
+const normPath = rawPath.endsWith('/') || /\.[a-z0-9]+$/i.test(rawPath) ? rawPath : `${rawPath}/`;
+const canonicalUrl = new URL(normPath, `${siteOrigin}/`).toString();
+const safeJsonLd = jsonLd ? JSON.stringify(jsonLd).replace(/<\//g, '<\\/') : null;
 ---
 <!DOCTYPE html>
 <html lang="ko">
@@ -9,6 +22,17 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+  <link rel="canonical" href={canonicalUrl} />
+  <link rel="describedby" type="text/markdown" href={`${base}/llms.txt`} />
+  <link rel="sitemap" type="application/xml" href={`${base}/sitemap.xml`} />
+  <meta property="og:type" content={ogType} />
+  <meta property="og:site_name" content="석환의 기록" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonicalUrl} />
+  {safeJsonLd && <script type="application/ld+json" set:html={safeJsonLd} />}
 </head>
 <body class={`sig-${sig}`}>
   <header class="site-head">

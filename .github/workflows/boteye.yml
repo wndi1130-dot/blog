@@ -1,0 +1,51 @@
+name: BotEye AI Crawler Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  boteye-gate:
+    name: Build Astro & Verify Non-JS Crawler Visibility
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Rust toolchain for BotEye Action
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Astro static site
+        run: |
+          npm ci
+          npm run build
+
+      - name: Verify SSOT llms.txt & sitemap.xml (and zero draft leak)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s ./dist/llms.txt
+          test -s ./dist/sitemap.xml
+          if grep -qi "private-draft-example\|비공개 초안" ./dist/llms.txt ./dist/sitemap.xml ./dist/index.html; then
+            echo "Draft post leaked into public build output!"
+            exit 1
+          fi
+
+      - name: Run BotEye Deterministic AI Crawler Gate on ./dist
+        uses: wndi1130-dot/boteye/action@main
+        with:
+          target: ./dist
+          min-bvr: "0.85"
+          max-script-ratio: "0.85"
+          sarif-out: boteye.sarif
+
+      - name: Verify homepage canary facts
+        shell: bash
+        run: |
+          test -s ./boteye.sarif
+          grep -q "application/ld+json" ./dist/index.html
+          grep -q "석환의 기록" ./dist/index.html

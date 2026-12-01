@@ -16,14 +16,71 @@ const fmt = (date) => {
   const dd = String(date.getDate()).padStart(2, '0');
   return `${y}—${m}—${dd}`;
 };
+const fmtIso = (date) => date.toISOString().slice(0, 10);
 const topic = d.tags.length ? d.tags.slice(0, 2).join(' · ') : '';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const withBase = (p) => (p && p.startsWith('/') ? base + p : p);
 const reportUrl = withBase(d.report);
 const downloadUrl = withBase(d.download);
 const deckUrl = withBase(d.deck);
+
+const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://wndi1130-dot.github.io';
+const blogUrl = `${siteOrigin}${base}/`;
+const postUrl = `${blogUrl}posts/${post.slug}/`;
+const absReportUrl = reportUrl ? `${siteOrigin}${reportUrl}` : null;
+
+const articleNode: Record<string, unknown> = {
+  '@type': 'BlogPosting',
+  '@id': `${postUrl}#article`,
+  headline: d.title,
+  description: d.summary,
+  datePublished: fmtIso(d.date),
+  inLanguage: 'ko',
+  keywords: d.tags,
+  url: postUrl,
+  mainEntityOfPage: postUrl,
+  author: { '@id': `${blogUrl}#author` },
+  isPartOf: { '@id': `${blogUrl}#blog` },
+};
+if (absReportUrl) {
+  articleNode.associatedMedia = {
+    '@type': 'DigitalDocument',
+    encodingFormat: 'text/html',
+    url: absReportUrl,
+  };
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${blogUrl}#author`,
+      name: '안석환',
+      url: 'https://github.com/wndi1130-dot',
+      sameAs: ['https://github.com/wndi1130-dot'],
+    },
+    {
+      '@type': 'Blog',
+      '@id': `${blogUrl}#blog`,
+      name: '석환의 기록',
+      url: blogUrl,
+      inLanguage: 'ko',
+      author: { '@id': `${blogUrl}#author` },
+    },
+    articleNode,
+  ],
+};
 ---
-<Base title={d.title} sig={d.sig} metaLeft={`${d.kind} · ${d.title}`} metaRight={fmt(d.date)}>
+<Base
+  title={`${d.title} — 석환의 기록`}
+  description={d.summary}
+  ogType="article"
+  jsonLd={jsonLd}
+  sig={d.sig}
+  metaLeft={`${d.kind} · ${d.title}`}
+  metaRight={fmt(d.date)}
+>
   <article>
     <div class="post-head">
       <div class="pkicker">
