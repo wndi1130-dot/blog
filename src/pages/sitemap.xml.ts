@@ -16,6 +16,8 @@ export const GET: APIRoute = async ({ site }) => {
 
   const entries: Array<{ loc: string; lastmod: string }> = [
     { loc: `${blogUrl}/`, lastmod: latestIso },
+    { loc: `${blogUrl}/tags/`, lastmod: latestIso },
+    { loc: `${blogUrl}/about/`, lastmod: latestIso },
   ];
 
   for (const post of posts) {

@@ -1,0 +1,115 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const tagMap = new Map<string, typeof posts>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    const arr = tagMap.get(tag) ?? [];
+    arr.push(post);
+    tagMap.set(tag, arr);
+  }
+}
+
+const tags = [...tagMap.entries()].sort(
+  (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'ko')
+);
+
+const fmt = (date: Date) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}—${m}—${d}`;
+};
+const pad = (n: number) => String(n).padStart(2, '0');
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://wndi1130-dot.github.io';
+const blogUrl = `${siteOrigin}${base}/`;
+const tagsUrl = `${blogUrl}tags/`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${blogUrl}#author`,
+      name: '안석환',
+      url: 'https://github.com/wndi1130-dot',
+      sameAs: ['https://github.com/wndi1130-dot'],
+    },
+    {
+      '@type': 'Blog',
+      '@id': `${blogUrl}#blog`,
+      name: '석환의 기록',
+      url: blogUrl,
+      inLanguage: 'ko',
+      author: { '@id': `${blogUrl}#author` },
+    },
+    {
+      '@type': 'CollectionPage',
+      '@id': `${tagsUrl}#collection`,
+      name: '태그별 기록',
+      headline: '태그별 기록',
+      url: tagsUrl,
+      inLanguage: 'ko',
+      isPartOf: { '@id': `${blogUrl}#blog` },
+      author: { '@id': `${blogUrl}#author` },
+    },
+  ],
+};
+---
+<Base
+  title="태그 — 석환의 기록"
+  description="석환의 기록에 발행된 리서치 리포트와 에세이를 주제 태그별로 모아 본 색인 페이지."
+  jsonLd={jsonLd}
+  metaLeft="안석환 — 태그 색인"
+>
+  <div class="post-head">
+    <div class="pkicker">
+      <span class="kind">Index</span>
+      <span class="sep">/</span>
+      <span>{tags.length} Tags · {posts.length} Posts</span>
+    </div>
+    <h1 class="kr">태그별 기록</h1>
+    <p class="lede kr">발행된 리포트와 글을 주제별로 묶어 두었습니다.</p>
+  </div>
+  <hr class="head-rule-thick" />
+
+  <nav class="tag-index" aria-label="태그 바로가기">
+    {tags.map(([tag, list]) => (
+      <a href={`#tag-${encodeURIComponent(tag)}`}>
+        #{tag}<small>({list.length})</small>
+      </a>
+    ))}
+  </nav>
+
+  {tags.map(([tag, list]) => (
+    <section class="tag-section" id={`tag-${encodeURIComponent(tag)}`}>
+      <h2>
+        <span>#{tag}</span>
+        <small>{pad(list.length)} POST{list.length > 1 ? 'S' : ''}</small>
+      </h2>
+      <ul class="post-list">
+        {list.map((post, i) => (
+          <li class="post-item">
+            <div class="post-num">{pad(i + 1)}</div>
+            <div class="post-body">
+              <a class="post-link" href={`${base}/posts/${post.slug}/`}>
+                <div class="post-line">
+                  <span class={`kind kind-${post.data.sig}`}>{post.data.kind}</span>
+                  <span class="sep">/</span>
+                  <span>{fmt(post.data.date)}</span>
+                </div>
+                <h3>{post.data.title}</h3>
+                <p class="post-summary">{post.data.summary}</p>
+              </a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>

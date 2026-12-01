@@ -15,6 +15,8 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     '## Canonical Sources',
     `- [블로그 홈](${blogUrl}/): 전체 발행 글 목록 (${posts.length}편)`,
+    `- [태그별 기록](${blogUrl}/tags/): 주제 태그별 글 색인`,
+    `- [소개](${blogUrl}/about/): 저자·기록 원칙 및 관련 오픈소스 프로젝트`,
     `- [XML Sitemap](${blogUrl}/sitemap.xml): 포스트 및 전체 리포트 HTML 색인`,
     '- [GitHub 저장소](https://github.com/wndi1130-dot/blog): Astro 정적 빌드 소스 및 리포트 원본',
     '',

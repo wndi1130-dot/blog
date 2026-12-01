@@ -69,7 +69,7 @@ const jsonLd = {
           </a>
           {post.data.tags.length > 0 && (
             <div class="post-tags">
-              {post.data.tags.map((t) => <span>{t}</span>)}
+              {post.data.tags.map((t) => <a href={`${base}/tags/#tag-${encodeURIComponent(t)}`}>{t}</a>)}
             </div>
           )}
         </div>
