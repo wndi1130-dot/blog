@@ -68,6 +68,6 @@ A push to `main` starts two separate workflows. One builds and deploys to Pages.
 
 ## License
 
-I haven't picked a license yet.
+Released under the [MIT License](LICENSE).
 
 <sub>Made by [Gwijebi](https://wndi1130-dot.github.io/).</sub>
