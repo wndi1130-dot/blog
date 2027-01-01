@@ -28,6 +28,7 @@ const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'http
 const blogUrl = `${siteOrigin}${base}/`;
 const postUrl = `${blogUrl}posts/${post.slug}/`;
 const absReportUrl = reportUrl ? `${siteOrigin}${reportUrl}` : null;
+const authorName = '안석환';
 
 const articleNode: Record<string, unknown> = {
   '@type': 'BlogPosting',
@@ -56,7 +57,7 @@ const jsonLd = {
     {
       '@type': 'Person',
       '@id': `${blogUrl}#author`,
-      name: '안석환',
+      name: authorName,
       url: 'https://github.com/wndi1130-dot',
       sameAs: ['https://github.com/wndi1130-dot'],
     },
@@ -90,6 +91,7 @@ const jsonLd = {
       </div>
       <h1 class="kr">{d.title}</h1>
       <p class="lede kr">{d.summary}</p>
+      <p class="byline kr">글 <a href={`${base}/about/`} rel="author">{authorName}</a></p>
     </div>
     <hr class="head-rule-thick" />
 
